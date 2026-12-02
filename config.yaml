@@ -1,0 +1,65 @@
+auth:
+  lockout_minutes: 15
+  max_failed_attempts: 5
+database:
+  retention_days: 90
+models:
+- model_code: SW-1267G
+  model_name: Control Switch 1267G
+  variant: B
+- model_code: SW-1267K
+  model_name: Control Switch 1267K
+  variant: A
+- model_code: SW-1267M
+  model_name: Control Switch 1267M
+  variant: C
+- model_code: SW-1267X
+  model_name: Control Switch 1267X
+  variant: A
+- model_code: SW-1267Y
+  model_name: Control Switch 1267Y
+  variant: B
+- model_code: SW-1268T
+  model_name: Control Switch 1268T
+  variant: C
+- model_code: SW-1271H
+  model_name: Control Switch 1271H
+  variant: A
+- model_code: SW-1273D
+  model_name: Control Switch 1273D
+  variant: A
+- model_code: SW-1257J
+  model_name: Control Switch 1257J
+  variant: C
+plcs:
+- connection_type: Ethernet
+  enabled: false
+  host: 192.168.1.10
+  id: PLC_01
+  name: Main PLC
+  port: 502
+  protocol: TCP
+  timeout: 3.0
+  unit_id: 1
+- baudrate: 9600
+  bytesize: 8
+  enabled: false
+  id: PLC_RTU
+  name: RTU Controller
+  parity: N
+  protocol: RTU
+  serial_port: COM3
+  stopbits: 1
+  timeout: 3.0
+  unit_id: 1
+polling:
+  scan_rate_ms: 100
+polling_time_ms: 100
+printer:
+  ip: 192.168.1.50
+  port: 9100
+  type: zebra_zpl
+response_time_ms: 3000
+scanner:
+  enabled: true
+  type: keyboard_wedge

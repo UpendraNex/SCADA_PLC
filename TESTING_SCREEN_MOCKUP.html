@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Testing Screen v5 - Look Preview</title>
+<style>
+  body { background:#0F1724; color:#E8EEF5; font-family:"Segoe UI",sans-serif; margin:18px; }
+  h2 { color:#22B8E6; font-size:15px; margin:20px 0 8px; }
+  .note { color:#7C93AB; font-size:11px; margin-bottom:10px; }
+  .row { display:flex; gap:10px; align-items:flex-start; }
+
+  .col { background:#182433; border:1px solid #24334a; padding:6px; width:195px; }
+
+  /* module NAME = its data register: 0 gray, 1 yellow, 2 green, 3 red */
+  .hdr { text-align:center; font-weight:bold; font-size:13px; padding:7px 2px; margin-bottom:8px; }
+  .h0 { background:#3A4150; color:#C8D2E0; }
+  .h1 { background:#F5C518; color:#0F1724; }
+  .h2 { background:#25D07D; color:#052E16; }
+  .h3 { background:#E5484D; color:#E8EEF5; }
+  .hdr .addr { color:inherit; opacity:.65; }
+
+  /* BIG check box: ALWAYS dark gray. Yellow appears ONLY as the strip
+     behind the small contact box (bit 1). Measured rows: no colors. */
+  .contact { background:#2E3542; color:#C8D2E0; border:1px solid #0F1724;
+             padding:3px 5px 4px; margin-bottom:8px; }
+  .strip { padding:4px 7px; margin-bottom:3px; }   /* yellow strip = small box only */
+  .strip1 { background:#F5C518; }                  /* CHECK REG 1 -> yellow strip */
+  .strip0 { background:#4A5262; }                  /* CHECK REG 0 -> gray edge */
+  .bit { display:block; text-align:center; font-weight:bold; font-size:14px;
+         padding:7px 2px; }
+  .b0 { background:#3A4150; color:#C8D2E0; }     /* small box: bit 0 -> faint gray */
+  .b1 { background:#2D7FF9; color:#052E16; }     /* small box: coil 1 -> blue */
+  .meas .r { display:flex; justify-content:space-between; font-size:10px; }
+  .meas .r + .r { margin-top:2px; }
+  .meas .v { font-family:Consolas,monospace; font-weight:bold; font-size:11px; }
+  .addr { color:#7C93AB; font-size:9px; font-family:Consolas,monospace; }
+  .hdr .addr { color:inherit; opacity:.65; }
+
+  /* navigation cross - wider column */
+  .nav { display:grid; grid-template-columns:1fr 1fr 1fr; gap:2px; }
+  .nav .bit { font-size:11px; padding:6px 1px; }
+  .nav .strip { padding:3px 4px; }
+  .nav .meas .r { font-size:8px; }
+  .nav .meas .v { font-size:9px; }
+
+  /* whole-test OK/NG - ONE lamp, below Reset Counters */
+  .info { background:#182433; border:1px solid #24334a; padding:10px; width:270px; font-size:11px; }
+  .info .bar { display:flex; justify-content:space-between; margin:3px 0; }
+  .info .bar span:first-child { color:#C8D2E0; }
+  .info .bar span:last-child { background:#2E3542; color:#E8EEF5; font-family:Consolas,monospace;
+                               font-weight:bold; padding:1px 8px; }
+  .info .grp { color:#7C93AB; font-weight:bold; margin:10px 0 4px; font-size:11px; }
+  .btn { background:#3A4150; color:#E8EEF5; text-align:center; font-size:11px;
+         padding:6px; margin-top:8px; border:1px solid #4A5262; }
+  .lamprow { display:flex; align-items:center; justify-content:space-between; margin-top:10px; }
+  .lamprow .lbl { font-weight:bold; font-size:12px; }
+  .lamp { width:56px; height:56px; border-radius:50%; display:flex; align-items:center;
+          justify-content:center; font-size:15px; font-weight:bold; }
+  .lamp.g0 { background:#3A4150; }
+  .lamp.g1 { background:#25D07D; color:#0F1724; }
+  .lamp.g2 { background:#E5484D; color:#E8EEF5; }
+
+  /* illumination / PCB - same size; values PLAIN; lamp colored */
+  .lamps { display:flex; gap:8px; }
+  .lampbox { background:#182433; border:1px solid #24334a; padding:8px 12px; width:190px; text-align:center; }
+  .lampbox .cap { background:#25D07D; color:#0F1724; font-weight:bold; padding:6px; margin-bottom:8px; }
+  .lampbox .big { width:64px; height:64px; border-radius:50%; margin:0 auto 6px; background:#3A4150; }
+  .lampbox .big.ok { background:#25D07D; }
+  .lampbox .val { font-family:Consolas,monospace; font-weight:bold; font-size:18px;
+                  background:#3A4150; color:#C8D2E0; display:inline-block; padding:2px 8px; }
+  .legend td { font-size:11px; padding:2px 10px 2px 0; }
+  .sw { display:inline-block; width:14px; height:14px; vertical-align:middle; border:1px solid #24334a; }
+</style>
+</head>
+<body>
+
+<h2>1 &nbsp; Horn / Dipper Module — yellow covers ONLY the small contact box</h2>
+<div class="note">The <b>big check box</b> strip is driven by the <b>CHECK REG</b> (per contact): 0 &rarr; dark gray edge, 1 &rarr; yellow — the yellow NEVER covers the measured rows.
+The <b>small contact box</b> is driven by the <b>coil memory bit</b>: 0 faint gray / 1 blue (inset in the strip, a little smaller).
+Measured zone: always dark gray, values plain (no colors).</div>
+<div class="row">
+  <div class="col">
+    <div class="hdr h0">Horn Module</div>
+    <div class="contact">
+      <div class="strip strip1"><span class="bit b1">OFF</span></div>
+      <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[126]</span></span><span class="v">00.000 A</span></div>
+      <div class="r"><span>Mesured Volt <span class="addr">[127]</span></span><span class="v">00.000 V</span></div></div>
+    </div>
+    <div class="contact">
+      <div class="strip strip0"><span class="bit b0">HORN</span></div>
+      <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[130]</span></span><span class="v">00.000 A</span></div>
+      <div class="r"><span>Mesured Volt <span class="addr">[131]</span></span><span class="v">00.000 V</span></div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="hdr h2">Dipper Module <span class="addr">[169]</span></div>
+    <div class="contact">
+      <div class="strip strip1"><span class="bit b1">LOW <span class="addr">[000]</span></span></div>
+      <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[100]</span></span><span class="v">1.204 A</span></div>
+      <div class="r"><span>Mesured Volt <span class="addr">[101]</span></span><span class="v">12.480 V</span></div></div>
+    </div>
+    <div class="contact">
+      <div class="strip strip0"><span class="bit b0">HIGH <span class="addr">[001]</span></span></div>
+      <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[104]</span></span><span class="v">00.000 A</span></div>
+      <div class="r"><span>Mesured Volt <span class="addr">[105]</span></span><span class="v">00.000 V</span></div></div>
+    </div>
+    <div class="contact">
+      <div class="strip strip0"><span class="bit b0">PASS <span class="addr">[002]</span></span></div>
+      <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[108]</span></span><span class="v">00.000 A</span></div>
+      <div class="r"><span>Mesured Volt <span class="addr">[109]</span></span><span class="v">00.000 V</span></div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="hdr h1">Blinker Module <span class="addr">[170]</span></div>
+    <div class="contact">
+      <div class="strip strip1"><span class="bit b1">LEFT <span class="addr">[003]</span></span></div>
+      <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[113]</span></span><span class="v">00.512 A</span></div>
+      <div class="r"><span>Mesured Volt <span class="addr">[114]</span></span><span class="v">12.480 V</span></div></div>
+    </div>
+    <div class="contact">
+      <div class="strip strip0"><span class="bit b0">RIGHT <span class="addr">[004]</span></span></div>
+      <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[116]</span></span><span class="v">00.000 A</span></div>
+      <div class="r"><span>Mesured Volt <span class="addr">[117]</span></span><span class="v">00.000 V</span></div></div>
+    </div>
+    <div class="contact">
+      <div class="strip strip0"><span class="bit b0">OFF <span class="addr">[005]</span></span></div>
+      <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[119]</span></span><span class="v">00.000 A</span></div>
+      <div class="r"><span>Mesured Volt <span class="addr">[120]</span></span><span class="v">00.000 V</span></div></div>
+    </div>
+  </div>
+
+  <div class="info">
+    <div style="font-weight:bold; font-size:12px; margin-bottom:6px;">Operator view — no addresses shown</div>
+    <div class="bar"><span>Model Name:</span><span>SW-1268T</span></div>
+    <div class="grp">Counters</div>
+    <div class="bar"><span>OK</span><span>24</span></div>
+    <div class="bar"><span>NG</span><span>03</span></div>
+    <div class="bar"><span>Production</span><span>27</span></div>
+    <div class="bar"><span>Target</span><span>50</span></div>
+    <div class="btn">Reset Counters</div>
+    <div class="lamprow"><span class="lbl">TEST</span><div class="lamp g1">OK</div></div>
+  </div>
+</div>
+
+<h2>2 &nbsp; NAVIGATION MODULE — cross layout, wider column (A/V/R plain values)</h2>
+<div class="note">Active contact = blue small box on a yellow strip. Measured zone always dark gray.</div>
+<div class="row">
+  <div class="col" style="width:335px">
+    <div class="hdr h2">Navigation Module <span class="addr">[175]</span></div>
+    <div class="nav">
+      <div></div>
+      <div class="contact">
+        <div class="strip strip0"><span class="bit b0">UP</span></div>
+        <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[171]</span></span><span class="v">00.000 A</span></div>
+        <div class="r"><span>Mesured Volt <span class="addr">[172]</span></span><span class="v">00.000 V</span></div>
+        <div class="r"><span>Mesured Res. <span class="addr">[173]</span></span><span class="v">0.510 Ω</span></div></div>
+      </div>
+      <div></div>
+
+      <div class="contact">
+        <div class="strip strip1"><span class="bit b1">LEFT</span></div>
+        <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[165]</span></span><span class="v">00.017 A</span></div>
+        <div class="r"><span>Mesured Volt <span class="addr">[166]</span></span><span class="v">00.010 V</span></div>
+        <div class="r"><span>Mesured Res. <span class="addr">[167]</span></span><span class="v">0.510 Ω</span></div></div>
+      </div>
+      <div class="contact">
+        <div class="strip strip0"><span class="bit b0">OFF</span></div>
+        <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[161]</span></span><span class="v">00.000 A</span></div>
+        <div class="r"><span>Mesured Volt <span class="addr">[162]</span></span><span class="v">00.000 V</span></div>
+        <div class="r"><span>Mesured Res. <span class="addr">[163]</span></span><span class="v">0.510 Ω</span></div></div>
+      </div>
+      <div class="contact">
+        <div class="strip strip0"><span class="bit b0">RIGHT</span></div>
+        <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[168]</span></span><span class="v">00.000 A</span></div>
+        <div class="r"><span>Mesured Volt <span class="addr">[169]</span></span><span class="v">00.000 V</span></div>
+        <div class="r"><span>Mesured Res. <span class="addr">[170]</span></span><span class="v">0.510 Ω</span></div></div>
+      </div>
+
+      <div></div>
+      <div class="contact">
+        <div class="strip strip0"><span class="bit b0">DOWN</span></div>
+        <div class="meas"><div class="r"><span>Mesured Amp <span class="addr">[177]</span></span><span class="v">00.000 A</span></div>
+        <div class="r"><span>Mesured Volt <span class="addr">[178]</span></span><span class="v">00.044 V</span></div>
+        <div class="r"><span>Mesured Res. <span class="addr">[179]</span></span><span class="v">0.510 Ω</span></div></div>
+      </div>
+      <div></div>
+    </div>
+  </div>
+
+  <div class="info">
+    <div style="font-weight:bold; font-size:12px; margin-bottom:6px;">Whole-test OK/NG — ONE lamp only<br>(right panel, below Reset Counters)</div>
+    <div class="grp">Counters</div>
+    <div class="bar"><span>OK</span><span>24</span></div>
+    <div class="bar"><span>NG</span><span>03</span></div>
+    <div class="bar"><span>Production</span><span>27</span></div>
+    <div class="bar"><span>Target</span><span>50</span></div>
+    <div class="btn">Reset Counters</div>
+    <div class="lamprow"><span class="lbl">TEST <span class="addr">REG 027</span></span><div class="lamp g1">OK</div></div>
+    <div class="note" style="margin-top:8px">Result register: 0 &rarr; gray (blank) &nbsp; 1 &rarr; green "OK" &nbsp; 2 &rarr; red "NG".</div>
+    <div class="lamprow" style="margin-top:12px"><span class="lbl">TEST</span><div class="lamp g2">NG</div></div>
+    <div class="lamprow" style="margin-top:8px"><span class="lbl">TEST</span><div class="lamp g0"></div></div>
+  </div>
+</div>
+
+<h2>3 &nbsp; ILLUMINATION + PCB VOLTAGE — same size, lamp colored, VALUE plain</h2>
+<div class="lamps">
+  <div class="lampbox">
+    <div class="cap">Illumination Current</div>
+    <div class="big ok"></div>
+    <div style="font-weight:bold; margin-bottom:4px;">Illum.mA</div>
+    <span class="val">029.87</span> <span style="color:#7C93AB; font-weight:bold;">mA</span>
+  </div>
+  <div class="lampbox">
+    <div class="cap">PCB Voltage</div>
+    <div class="big ok"></div>
+    <div style="font-weight:bold; margin-bottom:4px;">&nbsp;</div>
+    <span class="val">07.98</span> <span style="color:#7C93AB; font-weight:bold;">V</span>
+  </div>
+</div>
+
+<h2>4 &nbsp; COLOR CODE</h2>
+<table class="legend">
+  <tr><td colspan="2" style="color:#22B8E6; font-weight:bold;">Module NAME block — data register</td></tr>
+  <tr><td><span class="sw" style="background:#3A4150"></span> 0</td><td>gray</td>
+      <td><span class="sw" style="background:#F5C518"></span> 1</td><td>yellow</td>
+      <td><span class="sw" style="background:#25D07D"></span> 2</td><td>green</td>
+      <td><span class="sw" style="background:#E5484D"></span> 3</td><td>red</td></tr>
+  <tr><td colspan="2" style="color:#22B8E6; font-weight:bold;">Contact — ONE memory bit</td></tr>
+  <tr><td><span class="sw" style="background:#3A4150"></span> small box 0</td><td>faint gray</td>
+      <td><span class="sw" style="background:#2D7FF9"></span> small box 1</td><td>blue (contact ON)</td></tr>
+  <tr><td><span class="sw" style="background:#4A5262"></span> big box 0 (CHECK REG)</td><td>gray edge</td>
+      <td><span class="sw" style="background:#F5C518"></span> big box 1 (CHECK REG)</td><td>yellow — strip behind the small box ONLY</td></tr>
+  <tr><td><span class="sw" style="background:#2E3542"></span> measured zone</td><td>always dark gray (values plain, no colors)</td></tr>
+  <tr><td colspan="2" style="color:#22B8E6; font-weight:bold;">Whole-test lamp — Result register (below Reset Counters)</td></tr>
+  <tr><td><span class="sw" style="background:#3A4150"></span> 0</td><td>gray (blank)</td>
+      <td><span class="sw" style="background:#25D07D"></span> 1</td><td>green "OK"</td>
+      <td><span class="sw" style="background:#E5484D"></span> 2</td><td>red "NG"</td></tr>
+</table>
+<div class="note" style="margin-top:10px">Illum/PCB values carry NO colors (only their lamps do).
+PLC not connected &rarr; everything gray, counters 00, TEST lamp gray.</div>
+
+</body>
+</html>

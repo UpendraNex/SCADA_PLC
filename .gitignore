@@ -1,0 +1,32 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# --- Virtual environment (rebuild with pip install) ---
+venv/
+.venv/
+env/
+
+# --- Runtime databases (recreated on first run; contain user hashes/test data) ---
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Generated screenshots / scratch captures ---
+RESULT_*.png
+_snap_own.png
+_dbg_*.png
+
+# --- IDE / OS junk ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
